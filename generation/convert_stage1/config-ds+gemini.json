@@ -3,7 +3,7 @@
   "concurrency": 128,
   "save_intermediates": false,
   "default": {
-     "provider": "deepseek",
+    "provider": "deepseek",
     "api_key": "$FYP_CONVERT_API_KEY",
     "llm": "deepseek-flash",
     "max_token": 65536,
@@ -11,47 +11,31 @@
     "temperature": 0.2
   },
   "stages": {
-    "stage0_meta_inference": {
-      "reason_effort": "low",
-      "max_token": 4096,
-      "temperature": 0.1
-    },
-    "stage1_clinical_brief": {
+    "stage_a_facts_scene": {
       "reason_effort": "medium",
-      "temperature": 0.15
+      "temperature": 0.15,
+      "max_token": 8192
     },
-    "stage2_encounter_director": {
-      "reason_effort": "high",
-      "temperature": 0.65
-    },
-    "stage3_spoken_performance_plan": {
-      "reason_effort": "high",
-      "temperature": 0.75
-    },
-    "stage4_spoken_base": {
+    "stage_b1_dialogue": {
       "provider": "gemini",
       "api_key": "$FYP_GEMINI_API_KEY",
       "llm": "gemini-3.8-flash",
       "reason_effort": "high",
-      "temperature": 0.1
+      "temperature": 0.3,
+      "max_token": 16384
     },
-    "stage5_disfluency_plan": {
+    "stage_b2_annotations": {
       "provider": "gemini",
       "api_key": "$FYP_GEMINI_API_KEY",
       "llm": "gemini-3.8-flash",
       "reason_effort": "medium",
-      "temperature": 0.1
+      "temperature": 0.1,
+      "max_token": 16384
     },
-    "stage6_surface_generation": {
-      "provider": "gemini",
-      "api_key": "$FYP_GEMINI_API_KEY",
-      "llm": "gemini-3.8-flash",
-      "reason_effort": "high",
-      "temperature": 0.3
-    },
-    "stage7_clinical_naturalness_judge": {
+    "stage_c_judge": {
       "reason_effort": "medium",
-      "temperature": 0.15
+      "temperature": 0.15,
+      "max_token": 8192
     }
   }
 }

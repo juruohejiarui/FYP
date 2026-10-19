@@ -11,58 +11,25 @@
     "temperature": 0.2
   },
   "stages": {
-    "stage0_meta_inference": {
-      "reason_effort": "low",
-      "max_token": 4096,
-      "temperature": 0.1
-    },
-    "stage1_clinical_brief": {
+    "stage_a_facts_scene": {
       "reason_effort": "medium",
-      "temperature": 0.15
+      "temperature": 0.15,
+      "max_token": 8192
     },
-    "stage1_clinical_brief_repair": {
+    "stage_b1_dialogue": {
       "reason_effort": "high",
-      "temperature": 0.1
+      "temperature": 0.3,
+      "max_token": 16384
     },
-    "stage2_encounter_director": {
-      "reason_effort": "high",
-      "temperature": 0.65
-    },
-    "stage2_encounter_director_repair": {
-      "reason_effort": "high",
-      "temperature": 0.2
-    },
-    "stage3_spoken_performance_plan": {
-      "reason_effort": "high",
-      "temperature": 0.75
-    },
-    "stage3_spoken_performance_plan_repair": {
-      "reason_effort": "high",
-      "temperature": 0.2
-    },
-    "stage4_spoken_base": {
-      "reason_effort": "high",
-      "temperature": 0.1
-    },
-    "stage4_spoken_base_repair": {
-      "reason_effort": "high",
-      "temperature": 0.2
-    },
-    "stage5_disfluency_plan": {
+    "stage_b2_annotations": {
       "reason_effort": "medium",
-      "temperature": 0.1
+      "temperature": 0.1,
+      "max_token": 16384
     },
-    "stage6_surface_generation": {
-      "reason_effort": "high",
-      "temperature": 0.3
-    },
-    "stage6_surface_repair": {
-      "reason_effort": "high",
-      "temperature": 0.2
-    },
-    "stage7_clinical_naturalness_judge": {
+    "stage_c_judge": {
       "reason_effort": "medium",
-      "temperature": 0.15
+      "temperature": 0.15,
+      "max_token": 8192
     }
   }
 }

@@ -81,7 +81,7 @@ def extract_dialogue(item: Dict[str, Any]) -> List[Dict[str, str]]:
             return turns
 
     # Fallback: some datasets may already have dialogue/turns fields.
-    for key in ("dialogue", "turns", "conversation", "messages", "raw_turns"):
+    for key in ("dialogue", "turns", "conversation", "messages", "raw_turns", "original_turns"):
         value = item.get(key)
         if isinstance(value, list) and value:
             for seg in value:

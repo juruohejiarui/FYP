@@ -1,0 +1,68 @@
+{
+  "seed": 20261019,
+  "pool": "A_initial_best.jsonl",
+  "count": 10,
+  "excluded_id_count": 99,
+  "samples": [
+    {
+      "dialogue_id": 4053,
+      "source_uid": "ReMeDi-large-8:4053",
+      "source_file": "ReMeDi-large-8.json",
+      "content_sha256": "9083673eb43553bc055bae659454cc78d6a7a07fab73da6ada766069a037b16d"
+    },
+    {
+      "dialogue_id": 1088,
+      "source_uid": "ReMeDi-large-18:1088",
+      "source_file": "ReMeDi-large-18.json",
+      "content_sha256": "360232e45be797116771dd7b95748ec335eb5f6f704ca4774d6cbf41ed7e6799"
+    },
+    {
+      "dialogue_id": 1820,
+      "source_uid": "ReMeDi-large-12:1820",
+      "source_file": "ReMeDi-large-12.json",
+      "content_sha256": "16d5fda5afce884a95b52edc769acf7a8569b74131d13aeb91d3c5024e404d2f"
+    },
+    {
+      "dialogue_id": 4478,
+      "source_uid": "ReMeDi-large-14:4478",
+      "source_file": "ReMeDi-large-14.json",
+      "content_sha256": "ba9a1afc72868a6ce3d87e478170bd40f32882dd8bf84f98c24eafbd717669e8"
+    },
+    {
+      "dialogue_id": 2479,
+      "source_uid": "ReMeDi-large-4:2479",
+      "source_file": "ReMeDi-large-4.json",
+      "content_sha256": "76290e09f17a4f9cd378a0900bcb0a6b470f917d9ea8528fef122d1448e03a66"
+    },
+    {
+      "dialogue_id": 4240,
+      "source_uid": "ReMeDi-large-6:4240",
+      "source_file": "ReMeDi-large-6.json",
+      "content_sha256": "0679cf70d0b065e8e09182be0fb9415bf14b59cf87a170fc0f20bc44008c5cce"
+    },
+    {
+      "dialogue_id": 109,
+      "source_uid": "ReMeDi-large-17:109",
+      "source_file": "ReMeDi-large-17.json",
+      "content_sha256": "89699db07f1939ffa9444c333a991be380cac2d2d33d76d3e115c08eac3b7137"
+    },
+    {
+      "dialogue_id": 2775,
+      "source_uid": "ReMeDi-large-16:2775",
+      "source_file": "ReMeDi-large-16.json",
+      "content_sha256": "d31439654c4bcab5b414c5482d19df6413e32429aba174cc9175ccc6d553a7bf"
+    },
+    {
+      "dialogue_id": 4154,
+      "source_uid": "ReMeDi-large-0:4154",
+      "source_file": "ReMeDi-large-0.json",
+      "content_sha256": "b8be1cb8f0cf0b132d737495bd2f1c55b80b695872bc9de099d67ae0943cdcdb"
+    },
+    {
+      "dialogue_id": 4953,
+      "source_uid": "ReMeDi-large-18:4953",
+      "source_file": "ReMeDi-large-18.json",
+      "content_sha256": "b9f957ee82a7b4fe9a627b27cb66612be911c03b39c7bc34bd0b3474319c76dc"
+    }
+  ]
+}

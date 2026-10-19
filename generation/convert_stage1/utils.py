@@ -12,6 +12,7 @@ import asyncio
 import json
 import os
 import re
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
@@ -31,6 +32,17 @@ from .config import (
 
 
 _ENV_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)")
+USAGE_RECORDS = ContextVar("convert_usage", default=None)
+CURRENT_STAGE = ContextVar("convert_stage", default="unknown")
+
+
+def record_usage(provider: str, model: str, usage: Any) -> None:
+    records = USAGE_RECORDS.get()
+    if records is None:
+        return
+    if hasattr(usage, "model_dump"):
+        usage = usage.model_dump(mode="json")
+    records.append({"stage": CURRENT_STAGE.get(), "provider": provider, "model": model, "usage": usage})
 
 
 def expand_env_value(value: Any) -> Any:
@@ -113,8 +125,6 @@ def load_pipeline_config(path: Union[str, Path]) -> PipelineConfig:
 
     stages: Dict[str, LlmCallConfig] = {}
     for stage_name in KNOWN_STAGES:
-        if stage_name == "stage6_surface_repair" and stage_name not in stage_overlays:
-            continue
         overlay = stage_overlays.get(stage_name) or {}
         if overlay and not isinstance(overlay, dict):
             raise ValueError(f"Stage '{stage_name}' must be an object")
@@ -124,19 +134,6 @@ def load_pipeline_config(path: Union[str, Path]) -> PipelineConfig:
         merged = dict(default)
         merged.update(overlay)
         stages[stage_name] = _build_llm_call_config(merged, stage_name)
-    if "stage6_surface_repair" not in stages:
-        generation = stages["stage6_surface_generation"]
-        stages["stage6_surface_repair"] = LlmCallConfig(
-            provider=generation.provider,
-            api_key=generation.api_key,
-            llm=generation.llm,
-            max_token=generation.max_token,
-            reason_effort=generation.reason_effort,
-            temperature=generation.temperature,
-            base_url=generation.base_url,
-            thinking_enabled=generation.thinking_enabled,
-            label=STAGE_LABELS["stage6_surface_repair"],
-        )
 
     intermediates_dir = None
     save_intermediates = bool(raw.get("save_intermediates", False))
@@ -247,6 +244,10 @@ async def _call_gemini(
         contents="\n\n".join(user_parts),
         config=config,
     )
+    record_usage("gemini", model, getattr(response, "usage_metadata", None))
+    for candidate in getattr(response, "candidates", None) or []:
+        if "MAX_TOKENS" in str(getattr(candidate, "finish_reason", "")):
+            raise TokenTruncationError(f"Gemini stopped at {max_tokens} tokens")
     try:
         text = response.text or ""
     except (AttributeError, ValueError):
@@ -295,16 +296,15 @@ async def async_call_llm(
             if thinking_effort:
                 request["reasoning_effort"] = thinking_effort
         response = await client.chat.completions.create(**request)
+        record_usage(provider, model, getattr(response, "usage", None))
         choice = response.choices[0]
         content = choice.message.content or ""
+        if getattr(choice, "finish_reason", None) == "length":
+            raise TokenTruncationError(f"DeepSeek stopped at {max_tokens} tokens")
         if content.strip():
             return content
         if getattr(choice, "finish_reason", None) == "length":
             raise TokenTruncationError(f"DeepSeek stopped at {max_tokens} tokens")
-        reasoning = getattr(choice.message, "reasoning_content", None) or ""
-        if thinking_enabled and reasoning.strip():
-            logger.warning("DeepSeek returned reasoning text instead of final content")
-            return reasoning
         raise EmptyResponseError("DeepSeek returned empty content")
 
     if provider == "qwen":
@@ -394,6 +394,7 @@ async def async_stage_llm_call(
     config: PipelineConfig,
 ) -> Union[str, Dict[str, Any]]:
     """Execute a named stage. JSON stages return a dict; line-plan stages return text."""
+    CURRENT_STAGE.set(stage_name)
     stage_config = config.get_stage_config(stage_name)
     output_kind = config.output_kind(stage_name)
     thinking_suffix = ""

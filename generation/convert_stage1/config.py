@@ -20,43 +20,20 @@ THIS_DIR = Path(__file__).resolve().parent
 ENV_FILE = THIS_DIR / ".env"
 
 KNOWN_STAGES = (
-    "stage0_meta_inference",
-    "stage1_clinical_brief",
-    "stage1_clinical_brief_repair",
-    "stage2_encounter_director",
-    "stage2_encounter_director_repair",
-    "stage3_spoken_performance_plan",
-    "stage3_spoken_performance_plan_repair",
-    "stage4_spoken_base",
-    "stage4_spoken_base_repair",
-    "stage5_disfluency_plan",
-    "stage6_surface_generation",
-    "stage6_surface_repair",
-    "stage7_clinical_naturalness_judge",
+    "stage_a_facts_scene",
+    "stage_b1_dialogue",
+    "stage_b2_annotations",
+    "stage_c_judge",
 )
 
 STAGE_LABELS = {
-    "stage0_meta_inference": "Meta Inference",
-    "stage1_clinical_brief": "Clinical Brief",
-    "stage1_clinical_brief_repair": "Clinical Brief Repair",
-    "stage2_encounter_director": "Encounter Director",
-    "stage2_encounter_director_repair": "Encounter Director Repair",
-    "stage3_spoken_performance_plan": "Spoken Performance Plan",
-    "stage3_spoken_performance_plan_repair": "Spoken Performance Plan Repair",
-    "stage4_spoken_base": "Spoken Base",
-    "stage4_spoken_base_repair": "Spoken Base Repair",
-    "stage5_disfluency_plan": "Disfluency Plan",
-    "stage6_surface_generation": "Surface Generation",
-    "stage6_surface_repair": "Surface Repair",
-    "stage7_clinical_naturalness_judge": "Clinical/Naturalness Judge",
+    "stage_a_facts_scene": "A Facts and Scene",
+    "stage_b1_dialogue": "B1 Dialogue",
+    "stage_b2_annotations": "B2 Vocal Annotations",
+    "stage_c_judge": "C Audit",
 }
 
-JSON_STAGES = {
-    "stage0_meta_inference",
-    "stage6_surface_generation",
-    "stage6_surface_repair",
-    "stage7_clinical_naturalness_judge",
-}
+JSON_STAGES = set()
 
 LLM_FIELDS = (
     "provider",
@@ -217,8 +194,6 @@ class PipelineConfig:
     def get_stage_config(self, stage_name: str) -> LlmCallConfig:
         if stage_name in self.stages:
             return self.stages[stage_name]
-        if stage_name == "stage6_surface_repair":
-            return self.stages["stage6_surface_generation"]
         valid = ", ".join(KNOWN_STAGES)
         raise ValueError(f"Unknown stage '{stage_name}'. Valid convert_stage1 stages: {valid}")
 
