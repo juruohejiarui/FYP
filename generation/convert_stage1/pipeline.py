@@ -90,11 +90,7 @@ def load_prompt_book(path: Path) -> dict[str, str]:
             prompts[name.strip()] = body.strip()
     for key in (EXAMPLE_LIBRARY, FULL_DIALOGUE_EXAMPLES):
         if key in prompts:
-            asset = path.parent / prompts[key]
-            if key == FULL_DIALOGUE_EXAMPLES and not asset.exists():
-                prompts.pop(key)
-                continue
-            prompts[key] = asset.read_text(encoding="utf-8")
+            prompts[key] = (path.parent / prompts[key]).read_text(encoding="utf-8")
     if set(STAGES) - prompts.keys():
         raise ValueError("Prompt book missing stages: " + ", ".join(set(STAGES) - prompts.keys()))
     return prompts
@@ -858,10 +854,7 @@ def main():
     parser.add_argument("--config", type=Path, default=MODULE_DIR / "config-ds.json")
     parser.add_argument("--input", required=True, type=Path, help="Dialogue JSONL or a scoring bucket CSV")
     parser.add_argument("--output", required=True, type=Path)
-    prompt_dir = MODULE_DIR / "prompts"
-    local_prompt = prompt_dir / "v8_volunteer.md"
-    default_prompt = local_prompt if local_prompt.exists() else prompt_dir / "v7_complete.md"
-    parser.add_argument("--prompt", type=Path, default=default_prompt)
+    parser.add_argument("--prompt", type=Path, default=MODULE_DIR / "prompts/v8_volunteer.md")
     parser.add_argument("--supplement", action="store_true")
     audit_mode = parser.add_mutually_exclusive_group()
     audit_mode.add_argument("--skip-audit", action="store_true", help="Generate through B2 without draft review or final audit.")

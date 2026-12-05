@@ -116,8 +116,6 @@ COVER|DELIVERY|T2|OK|问日期后结束
 """ + audit
         plan = "\n[PLAN]\nNONE\n[/PLAN]"
         response = AsyncMock(side_effect=[selection, SCRIPT_FACTS + correction + plan, draft, "NONE", audit])
-        if not (pipeline.MODULE_DIR / "prompts/v8_volunteer.md").exists():
-            self.skipTest("Local V8 prompt material is required")
         prompt = pipeline.load_prompt_book(pipeline.MODULE_DIR / "prompts/v8_volunteer.md")
         with tempfile.TemporaryDirectory() as directory, patch.object(pipeline, "async_stage_llm_call", response):
             result = await pipeline.async_run_pipeline(
@@ -210,8 +208,6 @@ COVER|DELIVERY|T2|OK|问日期后结束
                 pipeline.select_source_content(pipeline.source_block(record), broken)
 
     def test_v8_example_library_uses_stage_specific_rotating_material(self):
-        if not (pipeline.MODULE_DIR / "prompts/v8_volunteer.md").exists():
-            self.skipTest("Local V8 prompt material is required")
         book = pipeline.load_prompt_book(pipeline.MODULE_DIR / "prompts/v8_volunteer.md")
         b1 = pipeline.optional_examples(book, "B1", "4802", 0)
         self.assertEqual(b1.count("\n- "), 50)
@@ -222,6 +218,7 @@ COVER|DELIVERY|T2|OK|问日期后结束
         self.assertNotEqual(b1, pipeline.optional_examples(book, "B1", "4802", 1))
         edit = pipeline.optional_examples(book, "EDIT", "4802", 0)
         self.assertEqual(edit.count("\n- "), 36)
+        self.assertEqual(len(pipeline.EXAMPLE_ID.findall(book[pipeline.FULL_DIALOGUE_EXAMPLES])), 10)
         for examples in (b1, edit):
             self.assertEqual(examples.count("### B1 改写台词"), 2)
             self.assertNotIn("<!-- dialogue_id:", examples)
@@ -290,8 +287,6 @@ COVER|DELIVERY|T2|OK|问日期后结束
             pipeline.apply_spoken_edits(parse_dialogue(draft), "REPLACE T1-T2\nD|好。\nREPLACE T2-T3\nD|好。")
 
     async def test_v8_response_check_requires_separate_verdict_and_plain_dialogue(self):
-        if not (pipeline.MODULE_DIR / "prompts/v8_volunteer.md").exists():
-            self.skipTest("Local V8 prompt material is required")
         prompts = pipeline.load_prompt_book(pipeline.MODULE_DIR / "prompts/v8_volunteer.md")
         draft = "T1|P|我晚上疼。\nT2|D|嗯。"
         edit = "[NOTES]\nT1 直接陈述。\n[/NOTES]\n[EDITS]\nNONE\n[/EDITS]"

@@ -60,4 +60,4 @@ API认证沿用模块旁 `.env` 中的 `FYP_CONVERT_API_KEY` 和 `FYP_GEMINI_API
 conda run -n fyp-generate python -m unittest generation.convert_stage1.test_v7 -v
 ```
 
-V8 提示词及其示例库放在本地 `prompts/v8_*.md`。命令默认优先使用本地 V8 提示词，新检出时默认使用仓库内的 V7。V8 完整对话示例库存在时会加载，并排除其中已保留的样本 ID。
+V8 主提示词随仓库提供，并加载同目录的口语与审核素材库以及完整对话示例库。生成时会排除完整对话示例库中已保留的样本 ID。
