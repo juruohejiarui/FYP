@@ -1,0 +1,31 @@
+{
+  "inputs": [
+    "generation/data/raw/A_initial_best.jsonl",
+    "generation/data/raw/B_initial_convertible.jsonl",
+    "generation/data/raw/C_followup_convertible.jsonl"
+  ],
+  "output_dir": "generation/data/filtered/fp8_low1024_v1",
+  "model_path": "/home/hjr/Documents/Resources/Models/Chats/Qwen3.8-27B-FP8",
+  "base_url": "http://127.0.0.1:19198",
+  "served_model_name": "qwen3.8-27b",
+  "concurrency": 8,
+  "timeout_seconds": 600,
+  "max_retries": 2,
+  "input_limit": 28672,
+  "context_length": 32768,
+  "thinking_token_budget": 1024,
+  "max_tokens": 1280,
+  "reasoning_effort": "low",
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": 20,
+  "seed": 42,
+  "service": {
+    "python": "/home/hjr/miniconda3/envs/vllm/bin/python",
+    "host": "127.0.0.1",
+    "port": 19198,
+    "max_num_batched_tokens": 4096,
+    "kv_cache_memory_bytes": 25769803776,
+    "attention_backend": "FLASH_ATTN"
+  }
+}

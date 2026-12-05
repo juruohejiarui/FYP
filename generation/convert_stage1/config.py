@@ -130,7 +130,8 @@ def resolve_gemini_thinking(
             "include_thoughts": False,
         }
 
-    if "gemini-3" in normalized_model:
+    model_id = normalized_model.removeprefix("models/")
+    if "gemini-3" in normalized_model or model_id in {"gemini-4-hydrogen", "gemini-4-neon"}:
         if not thinking_enabled:
             raise ValueError(
                 f"{model} does not support a guaranteed thinking-off mode. "
@@ -138,13 +139,13 @@ def resolve_gemini_thinking(
                 "thinking budget of zero is supported."
             )
         return {
-            "thinking_level": GEMINI_LEVEL_BY_EFFORT[effort],
+            "thinking_level": "XHIGH" if model_id == "gemini-4-neon" and effort == "max" else GEMINI_LEVEL_BY_EFFORT[effort],
             "include_thoughts": False,
         }
 
     raise ValueError(
         f"Cannot apply explicit thinking control to unrecognized Gemini model "
-        f"'{model}'. Use a Gemini 2.5 or Gemini 3 model name."
+        f"'{model}'. Use a Gemini 2.5, Gemini 3, Gemini 4 Hydrogen, or Gemini 4 Neon model name."
     )
 
 

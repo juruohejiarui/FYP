@@ -13,7 +13,9 @@ import json
 import os
 import re
 from contextvars import ContextVar
+from itertools import count
 from pathlib import Path
+from random import uniform
 from typing import Any, Dict, List, Optional, Union
 
 from loguru import logger
@@ -239,6 +241,31 @@ async def _call_gemini(
     if output_kind == "json":
         config_kwargs["response_mime_type"] = "application/json"
     config = types.GenerateContentConfig(**config_kwargs)
+    if model.removeprefix("models/") == "gemini-4-neon":
+        # Long XHIGH calls can lose the connection before a buffered response arrives.
+        stream = await client.aio.models.generate_content_stream(
+            model=model, contents="\n\n".join(user_parts), config=config,
+        )
+        parts: list[str] = []
+        usage = None
+        finished = False
+        try:
+            async for chunk in stream:
+                usage = getattr(chunk, "usage_metadata", None) or usage
+                for candidate in chunk.candidates or []:
+                    reason = str(candidate.finish_reason or "")
+                    if "MAX_TOKENS" in reason:
+                        raise TokenTruncationError(f"Gemini stopped at {max_tokens} tokens")
+                    if reason and "UNSPECIFIED" not in reason:
+                        finished = True
+                if chunk.text:
+                    parts.append(chunk.text)
+        finally:
+            record_usage("gemini", model, usage)
+        text = "".join(parts)
+        if not finished or not text.strip():
+            raise EmptyResponseError("Gemini stream ended without a complete textual response")
+        return text
     response = await client.aio.models.generate_content(
         model=model,
         contents="\n\n".join(user_parts),
@@ -332,6 +359,25 @@ async def async_call_llm(
     raise ValueError(f"Unsupported provider: {provider}")
 
 
+def retry_steps(limit: int):
+    return count() if limit == 0 else range(limit)
+
+
+async def retry_pause(retry: int, *, backoff: bool) -> None:
+    if backoff:
+        await asyncio.sleep(min(60, 2 ** min(retry, 6) + uniform(0, 1)))
+
+
+def is_transient_provider_error(exc: Exception) -> bool:
+    status = getattr(exc, "status_code", None) or getattr(exc, "code", None)
+    if isinstance(status, int):
+        return status in {408, 425, 429} or 500 <= status < 600
+    return isinstance(exc, OSError) or any(
+        cls.__name__ in {"APIConnectionError", "TransportError", "ClientConnectionError", "IncompleteRead"}
+        for cls in type(exc).__mro__
+    )
+
+
 async def async_call_llm_raw(
     messages: List[Dict[str, str]],
     *,
@@ -350,7 +396,12 @@ async def async_call_llm_raw(
     last_error: Optional[Exception] = None
     use_thinking = thinking_enabled
     token_limit = max_tokens
-    for attempt in range(1, max_retries + 1):
+    output_ceiling = 393216 if provider == "deepseek" and model in {"deepseek-flash", "deepseek-v4-pro"} else None
+    if provider == "gemini" and model.removeprefix("models/") == "gemini-4-neon":
+        output_ceiling = 65536
+    for retry in retry_steps(max_retries):
+        attempt = retry + 1
+        attempt_label = f"{attempt}/{max_retries}" if max_retries else str(attempt)
         try:
             return await async_call_llm(
                 messages,
@@ -365,24 +416,30 @@ async def async_call_llm_raw(
             )
         except TokenTruncationError as exc:
             last_error = exc
-            token_limit *= 2
+            if max_retries and (attempt == max_retries or (output_ceiling is not None and token_limit >= output_ceiling)):
+                break
+            token_limit = min(token_limit * 2, output_ceiling) if output_ceiling is not None else token_limit * 2
             logger.warning(
-                f"[{stage_label}] attempt {attempt}/{max_retries} truncated; retrying with {token_limit} tokens"
+                f"[{stage_label}] attempt {attempt_label} truncated; retrying with {token_limit} tokens"
             )
         except EmptyResponseError as exc:
             last_error = exc
-            if use_thinking and provider != "gemini":
+            if use_thinking and provider not in {"gemini", "deepseek"} and thinking_effort != "max":
                 use_thinking = False
                 logger.warning(
                     f"[{stage_label}] empty response; retrying once without thinking"
                 )
             else:
-                logger.warning(f"[{stage_label}] attempt {attempt}/{max_retries}: {exc}")
+                logger.warning(f"[{stage_label}] attempt {attempt_label}: {exc}")
         except Exception as exc:
             last_error = exc
-            logger.warning(f"[{stage_label}] attempt {attempt}/{max_retries}: {exc}")
-        if attempt < max_retries:
-            await asyncio.sleep(2 ** (attempt - 1))
+            if max_retries == 0 and not is_transient_provider_error(exc):
+                raise
+            detail = str(exc).strip() or str(exc.__cause__ or "").strip()
+            reason = f"{type(exc).__name__}: {detail}" if detail else type(exc).__name__
+            logger.warning(f"[{stage_label}] attempt {attempt_label}: {reason}")
+        if max_retries == 0 or attempt < max_retries:
+            await retry_pause(retry, backoff=True)
     raise last_error or RuntimeError(f"[{stage_label}] failed without an error")
 
 

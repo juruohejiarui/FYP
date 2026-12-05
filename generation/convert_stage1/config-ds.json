@@ -6,30 +6,22 @@
     "provider": "deepseek",
     "api_key": "$FYP_CONVERT_API_KEY",
     "llm": "deepseek-flash",
-    "max_token": 65536,
-    "reason_effort": "medium",
+    "max_token": 393216,
+    "reason_effort": "max",
     "temperature": 0.2
   },
   "stages": {
     "stage_a_facts_scene": {
-      "reason_effort": "medium",
-      "temperature": 0.15,
-      "max_token": 8192
+      "temperature": 0.15
     },
     "stage_b1_dialogue": {
-      "reason_effort": "high",
-      "temperature": 0.3,
-      "max_token": 16384
+      "temperature": 0.3
     },
     "stage_b2_annotations": {
-      "reason_effort": "medium",
-      "temperature": 0.1,
-      "max_token": 16384
+      "temperature": 0.1
     },
     "stage_c_judge": {
-      "reason_effort": "medium",
-      "temperature": 0.15,
-      "max_token": 8192
+      "temperature": 0.15
     }
   }
 }

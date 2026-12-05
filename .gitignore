@@ -3,3 +3,6 @@
 /.claude
 /CLAUDE.md
 *.zip
+*.log
+*.log.*
+tensorboard/

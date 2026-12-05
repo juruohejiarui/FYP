@@ -1,4 +1,7 @@
 /ref/*.wav
 /ref/*.json
-/convert/*_invalid.jsonl
-/convert/intermediates
+/convert/
+/clean/
+/filtered/
+/random_seletct_stage1*/
+/raw/selected*

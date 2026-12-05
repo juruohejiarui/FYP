@@ -1,0 +1,11 @@
+# Runtime data lives beside the historical experiment scripts.
+*
+!/.gitignore
+!/README.md
+!/benchmark50_20261116/
+!/benchmark50_20261116/README.md
+!*.py
+!*.sh
+!prompt.txt
+!labels_prompt.txt
+!chat_template.jinja

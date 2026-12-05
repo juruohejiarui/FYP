@@ -1,0 +1,10 @@
+[
+  {
+    "input": "患者：医生，上次那个片子呢？\n医生：和之前一样，继续。\n患者：哦。",
+    "scores": {"overall":1,"information":1,"disease_specificity":1,"clarity":1,"completeness":1,"interaction":2,"standalone":1}
+  },
+  {
+    "input": "患者：右手腕拇指侧疼两周，抱孩子用力时更疼，没有受伤。\n医生：肿吗？手指活动卡住吗？\n患者：不肿，也不卡，就是用力疼，没用过药。\n医生：考虑腱鞘炎可能，先减少反复用力，可以局部理疗；持续不缓解到骨科检查。\n患者：明白，谢谢。",
+    "scores": {"overall":4,"information":4,"disease_specificity":4,"clarity":5,"completeness":4,"interaction":4,"standalone":5}
+  }
+]

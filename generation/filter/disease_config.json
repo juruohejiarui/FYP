@@ -1,0 +1,19 @@
+{
+  "input_dir": "generation/data/filtered/fp8_low1024_v1",
+  "output_dir": "generation/data/filtered/fp8_low1024_v1/disease_v1",
+  "base_url": "http://127.0.0.1:19198",
+  "served_model_name": "qwen3.8-27b",
+  "model_path": "/home/hjr/Documents/Resources/Models/Chats/Qwen3.8-27B-FP8",
+  "context_length": 32768,
+  "input_limit": 28672,
+  "concurrency": 8,
+  "timeout_seconds": 600,
+  "max_retries": 2,
+  "thinking_token_budget": 512,
+  "max_tokens": 1024,
+  "reasoning_effort": "low",
+  "temperature": 0.2,
+  "top_p": 0.95,
+  "top_k": 20,
+  "seed": 20261120
+}
